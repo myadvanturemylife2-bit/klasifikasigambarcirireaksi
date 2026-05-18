@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Klasifikasi Ciri Reaksi Kimia</title>
+
+<style>
+
+body{
+    font-family: Arial, sans-serif;
+    background:#f4e0cb;
+    padding:20px;
+}
+
+.container{
+    max-width:1300px;
+    margin:auto;
+}
+
+h1{
+    text-align:center;
+}
+
+.identitas{
+    background:white;
+    padding:20px;
+    border-radius:15px;
+    margin-bottom:30px;
+}
+
+input{
+    width:100%;
+    padding:12px;
+    margin-top:10px;
+    border-radius:10px;
+    border:1px solid #ccc;
+    font-size:16px;
+}
+
+.gambar-area{
+    display:flex;
+    flex-wrap:wrap;
+    gap:20px;
+    justify-content:center;
+    margin-bottom:40px;
+}
+
+.card{
+    width:220px;
+    background:white;
+    padding:15px;
+    border-radius:20px;
+    text-align:center;
+    cursor:grab;
+    box-shadow:0 4px 10px rgba(0,0,0,0.2);
+}
+
+.card img{
+    width:100%;
+    height:180px;
+    object-fit:cover;
+    border-radius:15px;
+    display:block;
+}
+
+.card p{
+    font-weight:bold;
+    margin-top:10px;
+}
+
+.drop-container{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(250px,1fr));
+    gap:20px;
+}
+
+.dropzone{
+    background:white;
+    min-height:250px;
+    padding:15px;
+    border-radius:20px;
+    border:3px dashed #999;
+}
+
+.dropzone h3{
+    text-align:center;
+    color:brown;
+}
+
+button{
+    width:100%;
+    padding:15px;
+    margin-top:30px;
+    border:none;
+    border-radius:15px;
+    background:#e55b3c;
+    color:white;
+    font-size:18px;
+    cursor:pointer;
+}
+
+button:hover{
+    background:#c64427;
+}
+
+.hasil{
+    margin-top:30px;
+    background:white;
+    padding:20px;
+    border-radius:20px;
+    display:none;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>Klasifikasi Ciri Reaksi Kimia</h1>
+
+<div class="identitas">
+
+<input type="text" id="nama" placeholder="Masukkan Nama">
+
+<input type="text" id="kelas" placeholder="Masukkan Kelas">
+
+</div>
+
+<h2>Drag gambar ke kategori yang sesuai!</h2>
+
+<!-- ==========================
+GAMBAR
+========================== -->
+
+<div class="gambar-area">
+
+<div class="card" draggable="true">
+<img src="1.png">
+<p>Pagar besi berkarat</p>
+</div>
+
+<div class="card" draggable="true">
+<img src="2.png">
+<p>Pisang matang</p>
+</div>
+
+<div class="card" draggable="true">
+<img src="3.png">
+<p>Apel berubah cokelat</p>
+</div>
+
+<div class="card" draggable="true">
+<img src="4.png">
+<p>Donat berongga</p>
+</div>
+
+<div class="card" draggable="true">
+<img src="5.png">
+<p>Tablet effervescent</p>
+</div>
+
+<div class="card" draggable="true">
+<img src="6.png">
+<p>Adonan mengembang</p>
+</div>
+
+<div class="card" draggable="true">
+<img src="7.png">
+<p>Susu diberi lemon</p>
+</div>
+
+<div class="card" draggable="true">
+<img src="8.png">
+<p>Pembuatan tahu</p>
+</div>
+
+<div class="card" draggable="true">
+<img src="9.png">
+<p>Kembang api</p>
+</div>
+
+</div>
+
+<!-- ==========================
+DROP ZONE
+========================== -->
+
+<div class="drop-container">
+
+<div class="dropzone" data-kategori="Perubahan Warna">
+<h3>Perubahan Warna</h3>
+</div>
+
+<div class="dropzone" data-kategori="Adanya Gas">
+<h3>Adanya Gas</h3>
+</div>
+
+<div class="dropzone" data-kategori="Terbentuk Endapan">
+<h3>Terbentuk Endapan</h3>
+</div>
+
+<div class="dropzone" data-kategori="Perubahan Energi">
+<h3>Perubahan Energi</h3>
+</div>
+
+</div>
+
+<button onclick="kirimJawaban()">
+Kirim Jawaban
+</button>
+
+<div class="hasil" id="hasil"></div>
+
+</div>
+
+<script>
+
+const cards = document.querySelectorAll('.card');
+const dropzones = document.querySelectorAll('.dropzone');
+
+cards.forEach(card => {
+
+    card.addEventListener('dragstart', () => {
+        card.classList.add('dragging');
+    });
+
+    card.addEventListener('dragend', () => {
+        card.classList.remove('dragging');
+    });
+
+});
+
+dropzones.forEach(zone => {
+
+    zone.addEventListener('dragover', e => {
+
+        e.preventDefault();
+
+        const dragging = document.querySelector('.dragging');
+
+        if(dragging){
+            zone.appendChild(dragging);
+        }
+
+    });
+
+});
+
+function kirimJawaban(){
+
+    const nama = document.getElementById("nama").value;
+    const kelas = document.getElementById("kelas").value;
+
+    if(nama === "" || kelas === ""){
+        alert("Isi nama dan kelas terlebih dahulu!");
+        return;
+    }
+
+    let jawaban = {};
+
+    dropzones.forEach(zone => {
+
+        const kategori = zone.dataset.kategori;
+
+        const items = [...zone.querySelectorAll('.card p')]
+        .map(el => el.innerText);
+
+        jawaban[kategori] = items;
+
+    });
+
+    const kunci = {
+
+        "Perubahan Warna":[
+            "Pagar besi berkarat",
+            "Pisang matang",
+            "Apel berubah cokelat"
+        ],
+
+        "Adanya Gas":[
+            "Donat berongga",
+            "Tablet effervescent",
+            "Adonan mengembang"
+        ],
+
+        "Terbentuk Endapan":[
+            "Susu diberi lemon",
+            "Pembuatan tahu"
+        ],
+
+        "Perubahan Energi":[
+            "Kembang api"
+        ]
+
+    };
+
+    let benar = 0;
+    let total = 9;
+
+    for(let kategori in kunci){
+
+        kunci[kategori].forEach(item => {
+
+            if(jawaban[kategori].includes(item)){
+                benar++;
+            }
+
+        });
+
+    }
+
+    let nilai = Math.round((benar/total)*100);
+
+    const hasil = document.getElementById("hasil");
+
+    hasil.style.display = "block";
+
+    hasil.innerHTML = `
+
+    <h2>Terimakasih sudah menjawab 😊</h2>
+
+    <p><b>Nama:</b> ${nama}</p>
+
+    <p><b>Kelas:</b> ${kelas}</p>
+
+    <h3>Nilai: ${nilai}</h3>
+
+    <h3>Jawaban Benar:</h3>
+
+    <ul>
+    <li><b>Perubahan Warna:</b> Pagar besi berkarat, Pisang matang, Apel berubah cokelat</li>
+
+    <li><b>Adanya Gas:</b> Donat berongga, Tablet effervescent, Adonan mengembang</li>
+
+    <li><b>Terbentuk Endapan:</b> Susu diberi lemon, Pembuatan tahu</li>
+
+    <li><b>Perubahan Energi:</b> Kembang api</li>
+    </ul>
+
+    `;
+
+    fetch("https://formspree.io/f/xpqbnrlp",{
+
+        method:"POST",
+
+        headers:{
+            "Content-Type":"application/json"
+        },
+
+        body:JSON.stringify({
+            nama:nama,
+            kelas:kelas,
+            jawaban:jawaban,
+            nilai:nilai
+        })
+
+    });
+
+}
+
+</script>
+
+</body>
+</html>
